@@ -44,3 +44,8 @@ export function callHost<T = unknown>(command: string, args: Record<string, unkn
     process.stdout.write(JSON.stringify({ id, command, args }) + '\n')
   })
 }
+
+/** Runs a Jimcast core command (see jimcast.core_commands in package.json). */
+export function runCoreCommand(argv: string[], cwd?: string): Promise<unknown> {
+  return callHost('run_core_command', { argv, ...(cwd ? { cwd } : {}) })
+}

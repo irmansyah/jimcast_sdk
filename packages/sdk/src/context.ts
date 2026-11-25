@@ -1,4 +1,4 @@
-// packages/sdk/src/context.ts
+// [sdk] packages/sdk/src/context.ts
 
 /**
  * Context objects passed to command `execute()` functions.
@@ -117,6 +117,12 @@ export interface ToastOptions {
    * @default 3000
    */
   readonly duration?: number;
+}
+
+
+export interface CoreCommandOptions {
+  /** Working directory for commands that take paths (`panel command ...`). */
+  readonly cwd?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -262,4 +268,19 @@ export interface ExecutionContext {
    * @param url - The URL to open.
    */
   openUrl(url: string): Promise<void>;
+
+  /**
+   * Runs a Jimcast core command, the same grammar as the `jimcast` CLI,
+   * passed as argv (no quoting or `~` expansion needed).
+   *
+   * Paths must be absolute. The command must be listed under
+   * `jimcast.core_commands` in package.json (e.g. `["view"]`, `["panel.*"]`),
+   * or the call rejects.
+   *
+   * @example
+   * ```typescript
+   * await context.runCoreCommand(["view", "/Users/me/Pictures/a.png"]);
+   * ```
+   */
+  runCoreCommand(argv: readonly string[], options?: CoreCommandOptions): Promise<unknown>;
 }

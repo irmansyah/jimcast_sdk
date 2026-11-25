@@ -34,6 +34,7 @@ export type {
   EnvContext,
   ExecutionContext,
   ToastOptions,
+  CoreCommandOptions,
 } from "./context.js";
 // Process execution
 export {

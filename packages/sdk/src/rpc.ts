@@ -40,6 +40,7 @@ import {
   DISPATCH_TIMEOUT_MS,
   HOST_GET_CONFIG,
   HOST_WIDGET_DISPATCH,
+  HOST_RUN_CORE_COMMAND,
   LIST_WIDGET_SPECS,
   RUN_WIDGET_CLI,
   RUN_WIDGET_KEY,
@@ -676,6 +677,14 @@ function buildContext(
 
     async openUrl(url) {
       await send("ui_open_url", { url });
+    },
+
+    async runCoreCommand(argv, options = {}) {
+      return transport.send(
+        HOST_RUN_CORE_COMMAND,
+        { argv: [...argv], ...(options.cwd ? { cwd: options.cwd } : {}) },
+        DISPATCH_TIMEOUT_MS, // `panel command` can run scripts; the default 30 s is too short
+      );
     },
 
     async getConfig<T = unknown>(section: string): Promise<T> {

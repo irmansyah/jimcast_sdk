@@ -18,6 +18,7 @@ export const RUN_WIDGET_CLI    = 'runWidgetCli'
 export const RUN_WIDGET_KEY    = 'runWidgetKey'
 
 export const HOST_WIDGET_DISPATCH = 'widget_dispatch'
+export const HOST_RUN_CORE_COMMAND = "run_core_command";
 export const HOST_GET_CONFIG      = 'get_config'
 
 /** Generous: a CLI command may run slow scripts (core's CLI waits up to 130 s). */
