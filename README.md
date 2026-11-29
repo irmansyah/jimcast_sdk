@@ -58,6 +58,10 @@ under `widgets` in `~/.jimcast/config.json` and place it in a slot in
 - **Identity and storage**: `pluginId()`, `qualifyWidgetId(local?)`,
   `pluginDataDir()` and `pluginDataFile(name)` resolve your plugin's id and
   its folder under `~/.jimcast/plugin-data/<plugin-id>/`.
+  `pluginConfigDir()` and `pluginConfigFile(name)` point into the config
+  folder declared by `"jimcast": { "config": "config" }` in `package.json`.
+  `install.sh` seeds it from the plugin's own `config/` without overwriting
+  user edits.
 
 ## Related packages
 

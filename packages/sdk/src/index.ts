@@ -118,4 +118,8 @@ export type {
 export { parseKey, keyLabel, resolveBindings } from "@jimcast/protocol";
 export type { ParsedKey, KeyBindingsConfig } from "@jimcast/protocol";
 export type { WidgetNavSpec, WidgetNavHandler } from "./widgetNav.js";
-export { pluginId, qualifyWidgetId, pluginDataDir, pluginDataFile } from "./identity.js";
+export {
+  pluginId, qualifyWidgetId,
+  pluginDataDir, pluginDataFile,
+  pluginConfigDirName, pluginConfigDir, pluginConfigFile,
+} from "./identity.js";

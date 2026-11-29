@@ -73,3 +73,34 @@ export function pluginDataFile(name: string): string {
   mkdirSync(dirname(file), { recursive: true });
   return file;
 }
+
+// ── plugin config dir ───────────────────────────────────────────────────────
+// Default config files live in <plugin-data>/<plugin id>/<config dir>/, seeded
+// by install.sh from the folder named in package.json "jimcast.config".
+// Core may pass that name as JIMCAST_PLUGIN_CONFIG_DIR; otherwise "config".
+
+const SAFE_DIR = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
+/** Name of the config folder inside the plugin data dir (package.json "jimcast.config"). */
+export function pluginConfigDirName(): string {
+  const v = process.env.JIMCAST_PLUGIN_CONFIG_DIR?.trim() || "config";
+  if (!SAFE_DIR.test(v) || v.includes("..")) {
+    throw new Error(`Invalid plugin config dir name "${v}": use a plain folder name.`);
+  }
+  return v;
+}
+
+/** Absolute path of the plugin's config dir (~/.jimcast/plugin-data/<plugin id>/<config dir>). Created if missing. */
+export function pluginConfigDir(): string {
+  const dir = join(pluginDataDir(), pluginConfigDirName());
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+/** Absolute path of a file inside the plugin config dir. Same rules as pluginDataFile(). */
+export function pluginConfigFile(name: string): string {
+  if (!name || isAbsolute(name) || !SAFE_NAME.test(name) || name.split("/").includes("..")) {
+    throw new Error(`pluginConfigFile("${name}"): name must be relative, without "..", and match [A-Za-z0-9._/-].`);
+  }
+  return pluginDataFile(`${pluginConfigDirName()}/${name}`);
+}
