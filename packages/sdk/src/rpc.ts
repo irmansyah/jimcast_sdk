@@ -263,8 +263,22 @@ function serializeContent(scope: string, content: WidgetContent<boolean>, ctx: E
     };
   }
 
-  // panel / website / image / terminal / mirror_browser / error / divider
-  return content;
+  switch (content.type) {
+    case "panel":
+    case "website":
+    case "image":
+    case "terminal":
+    case "mirror_browser":
+    case "error":
+    case "divider":
+      return content;
+    default: {
+      // A new variant added to protocol must be handled above (or listed here
+      // if it carries no function actions).
+      const _exhaustive: never = content;
+      return _exhaustive;
+    }
+  }
 }
 
 // Core expects `section` in snake_case ([core] RenderWidgetResult.section);

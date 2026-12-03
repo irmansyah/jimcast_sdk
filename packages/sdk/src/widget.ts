@@ -2,292 +2,98 @@
 
 /**
  * Widget API — plugins that render persistent UI blocks in the command bar.
+ * (header comment unchanged: widget ids, relationship to core panels)
  *
- * Widgets are rendered when the command bar opens. They occupy a configurable
- * slot in the bar layout. Users control which slot via ~/.jimcast/config.json
- * (`widget_slot`) or a profile's `section_slot`.
- *
- * Widget ids: the plugin id is defined once, in package.json `name`. A widget
- * declares only a LOCAL id:
- *   - no `id`        -> the plugin's main widget (full id = plugin id)
- *   - `id: "rows"`   -> `<plugin id>.rows`
- * Local ids contain no dots. `createWidget` stores the full id on the widget.
- *
- * Relationship to core "panels": a panel is the user-facing config shape
- * (terminal, website, webview, widget...). A plugin never writes panel config;
- * it ships widgets. A user opens a plugin widget as a panel with
- * `{ kind: 'external-component', id: '<full widget id>' }` (rendered through
- * render_widget) or `{ kind: 'external-custom', id: '<full widget id>' }`
- * (rendered through the plugin's `renderExpandableChild`). NOTE: core's
- * `kind: 'widget'` panel only resolves core-internal widgets
- * (`com.jimcast.internal.*`); it can NOT reach a plugin widget.
- *
- * The types below mirror core's frontend/src/domain/widget/types.ts for
- * everything that can cross the JSON boundary.
+ * The CONTENT types (items, attributes, controls, forms, every content
+ * variant) are defined ONCE in @jimcast/protocol (widgetContent.ts) and are
+ * shared with core. This file only adds what cannot cross JSON: function
+ * actions, expandable children with render functions, and the widget factory.
  */
+
+import type * as P from "@jimcast/protocol";
 
 import type { WidgetCliSpec } from "./widgetCli.js";
 import type { WidgetKeySpec } from "./widgetKeys.js";
 import type { ExecutionContext } from "./context.js";
 import type { WidgetNavSpec } from "./widgetNav.js";
 import { qualifyWidgetId } from "./identity.js";
+import type { WidgetAction, WidgetMode } from "@jimcast/protocol";
 
-// ---------------------------------------------------------------------------
-// Color tokens
-// ---------------------------------------------------------------------------
+// ── Shared with core: re-exported unchanged ──────────────────────────────────
 
-export type WidgetColor =
-  | "default"
-  | "green"
-  | "red"
-  | "yellow"
-  | "blue"
-  | "purple"
-  | "aqua"
-  | "orange"
-  | (string & {});
+export type {
+  WidgetColor,
+  WidgetSlotName,
+  WidgetMode,
+  WidgetAttribute,
+  WidgetItemStyle,
+  ThenClause,
+  WidgetAction,
+  WidgetActionFn,
+  WidgetControl,
+  WidgetFormField,
+  TerminalLaunchSpec,
+  BrowserKind,
+  MirrorBrowserTarget,
+  WebsiteTarget,
+  ImageTarget,
+  WidgetPanelChildWidget,
+  WidgetPanelChildExternalComponent,
+  WidgetPanelChildExternalCustom,
+  WidgetPanelChildWebview,
+  WidgetPanelChild,
+} from "@jimcast/protocol";
 
-// ── Slots / modes ─────────────────────────────────────────────────────────────
-
-export type WidgetSlotName = 'above-input' | 'below-input' | 'inside-scroll'
-
-/** Mirrors core's WidgetMode. A widget's `showIn` lists the modes it appears in. */
-export type WidgetMode =
-  | 'default' | 'apps' | 'ai' | 'shell' | 'search' | 'none'
-  | (string & {})
-
-// ── Item / action ─────────────────────────────────────────────────────────────
-
-export interface WidgetAttribute {
-  label1:      string
-  label2?:     string
-  label3?:     string
-  label4?:     string
-  labelRight?: string
-  color1?:     WidgetColor
-  color2?:     WidgetColor
-  color3?:     WidgetColor
-  color4?:     WidgetColor
-  colorRight?: WidgetColor
-  textSize1?:      number | string
-  textSize2?:      number | string
-  textSize3?:      number | string
-  textSize4?:      number | string
-  textSizeRight?:  number | string
-  image?:      string
-}
-
-/**
- * Container-level styling for a WidgetItem or a WidgetGroupSection. Mirrors
- * core's WidgetItemStyle (resolved by core's resolveItemStyle). Colors accept
- * a preset key (see WidgetColor), hex, or any CSS color. Unset fields fall
- * back to core's default look. Plain JSON — no rpc.ts handling needed.
- */
-export interface WidgetItemStyle {
-  background?:   WidgetColor
-  borderColor?:  WidgetColor
-  borderWidth?:  number | string
-  borderRadius?: number | string
-  padding?:      number | string
-}
-
-// `then: 'expand'` is only legal when E is true — i.e. when the owning
-// descriptor declared `expandable: true`.
-export type ThenClause<E extends boolean = false> =
-  | 'refresh'
-  | 'dismiss'
-  | 'refresh|dismiss'
-  | (E extends true ? 'expand' : never)
-
-export interface WidgetAction<E extends boolean = false> {
-  cmd?:              string
-  params?:           Record<string, string>
-  ignore_exit_code?: boolean
-  timeout_secs?:     number
-  then?:             ThenClause<E>
-  insertQuery?:      string
-}
-
-export type WidgetActionFn = (values?: Record<string, string>) => Promise<void>;
+// ── SDK-only: function actions ───────────────────────────────────────────────
 
 /**
  * A function action that also says what core should do afterwards.
  * Bare function actions cannot ask for a refresh; this can.
- * On the wire: `{ _fnId, then, insertQuery }`. Core must honor `then` after
- * invoking the fn (see CORE_CHANGES.md B1).
+ * On the wire: `{ _fnId, then, insertQuery }` (protocol's WireFnAction).
  */
 export interface WidgetActionWithFn<E extends boolean = false> {
-  run:          WidgetActionFn
-  then?:        ThenClause<E>
-  insertQuery?: string
+  run:          P.WidgetActionFn;
+  then?:        P.ThenClause<E>;
+  insertQuery?: string;
 }
 
 export type AnyWidgetAction<E extends boolean = false> =
-  | WidgetAction<E> | WidgetActionFn | WidgetActionWithFn<E>
+  | P.WidgetAction<E> | P.WidgetActionFn | WidgetActionWithFn<E>;
 
-export interface WidgetItem<E extends boolean = false> {
-  id:          string
-  attribute?:  WidgetAttribute
-  params?:     Record<string, string>
-  action?:      AnyWidgetAction<E>
-  clickAction?: AnyWidgetAction<E>
-  style?:      WidgetItemStyle
-  pinned?:     boolean
-}
+// ── SDK-only: expandable children (they hold render functions) ───────────────
 
-export interface WidgetFormField {
-  id:           string
-  kind:         'text' | 'textarea' | 'select'
-  label?:       string
-  placeholder?: string
-  options?:     { label: string; value: string }[]
-  default?:     string
-}
-
-// ── Leaf content payloads ─────────────────────────────────────────────────────
-
-export interface TerminalLaunchSpec {
-  cmd:   string
-  args?: string[]
-}
-
-/** Mirrors core's BrowserKind; unknown strings pass through to core untouched. */
-export type BrowserKind = 'chrome' | 'brave' | 'firefox' | 'zen' | (string & {})
-
-/** Content of `{ type: 'mirror_browser' }`: mirrors a browser tab into the bar. */
-export interface MirrorBrowserTarget {
-  browserKind: BrowserKind
-  url:         string
-}
-
-/** Content of `{ type: 'website' }`: an embedded page. */
-export interface WebsiteTarget {
-  url:     string
-  zoom?:   number
-  height?: number
-}
-
-/** Content of `{ type: 'image' }`. */
-export interface ImageTarget {
-  src:     string
-  alt?:    string
-  height?: number
-  fit?:    'contain' | 'cover'
-}
-
-// ── Panel content (JSON-safe subset of core's WidgetExpandableChild) ──────────
-//
-// `widgetId` in these children goes to core, which needs FULL widget ids.
-// Build them with `qualifyWidgetId("rows")`.
-
-/** Another widget of THIS plugin, rendered in place. */
-export interface WidgetPanelChildWidget {
+export interface WidgetExpandableChildWidget {
   id:       string
   kind:     'widget'
+  /** Another widget of this plugin: local id ("rows") or full id. */
   widgetId: string
   params?:  Record<string, string>
-}
-/** A plugin widget rendered through core's render_widget. */
-export interface WidgetPanelChildExternalComponent {
-  id:       string
-  kind:     'external-component'
-  widgetId: string
-}
-/** A plugin widget rendered through the plugin's `renderExpandableChild`. */
-export interface WidgetPanelChildExternalCustom {
-  id:       string
-  kind:     'external-custom'
-  widgetId: string
-}
-/** A plugin webview (`~/.jimcast/plugins/<plugin>/<entry>`) in a sandboxed iframe. */
-export interface WidgetPanelChildWebview {
-  id:     string
-  kind:   'webview'
-  plugin: string
-  entry:  string
+  keyBindings?: Record<string, unknown>
 }
 
-/**
- * What `{ type: 'panel' }` may carry from a plugin. Core's `component` and
- * `custom-component` children hold render functions and cannot cross JSON.
- * Typical use: return `{ type: 'panel', child: { kind: 'webview', ... } }`
- * from a widget or from a `custom` expandable child to show your own webview.
- */
-export type WidgetPanelChild =
-  | WidgetPanelChildWidget
-  | WidgetPanelChildExternalComponent
-  | WidgetPanelChildExternalCustom
-  | WidgetPanelChildWebview
-
-// ── Content ───────────────────────────────────────────────────────────────────
-
-/**
- * One slice of a composed 'group' widget. `content` is any WidgetContent
- * variant, including another 'group'. Mirrors core's WidgetGroupSection.
- *
- * Sizing (generic, content-agnostic — same as core's WidgetGroup):
- * - `height` makes the section fixed-size; `maxHeight` caps it.
- * - A sized section scrolls vertically by default; `scrollable: false` clips
- *   instead (use for fixed chrome rows that must never show a scrollbar).
- * - `flex` sets flex-grow (default: 1 in a `row` group, unset in a `column`).
- * - `navigable` is forwarded to core's keyboard navigation.
- *
- * Function actions inside a section's content ARE supported: rpc.ts recurses
- * into `sections[].content` and registers them.
- *
- * Not to be confused with core's `{ kind: 'group' }` PANEL (a row of toggle
- * buttons in user config).
- */
-export interface WidgetGroupSection<E extends boolean = false> {
-  id:          string
-  content:     WidgetContent<E>
-  style?:      WidgetItemStyle
-  flex?:       number
-  navigable?:  boolean
-  height?:     number
-  maxHeight?:  number
-  scrollable?: boolean
+export interface WidgetExpandableChildCustom {
+  id:     string     // matches an item.id in this descriptor's content
+  kind:   'custom'
+  render: () => WidgetContent | Promise<WidgetContent>
 }
 
-type WidgetDatasVariant<E extends boolean> =
-  | { readonly type: 'rows';     readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'columns';  readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'list';     readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'badges';   readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'grid-2';   readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'grid-3';   readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'progress'; readonly datas: readonly WidgetItem<E>[]; }
-  | { readonly type: 'group';
-      readonly sections:   readonly WidgetGroupSection<E>[]
-      readonly direction?: 'column' | 'row'
-      readonly gap?:       number
-    }
-  | { readonly type: 'tiles'
-      readonly datas:     readonly WidgetItem<E>[]
-      readonly columns?:  number
-      readonly gap?:      number
-      readonly labels?:   boolean
-      readonly caption?:  boolean
-    }
+// Intentionally a subset of core's WidgetExpandableChild: core resolves a
+// plugin's child by calling back into the plugin (`resolveExpandableChild`),
+// which returns CONTENT. To show a webview or another widget, have the child
+// return `{ type: 'panel', child: ... }`.
+export type WidgetExpandableChild = WidgetExpandableChildWidget | WidgetExpandableChildCustom;
 
-/** Everything a plugin widget can render. Mirrors core's WidgetContent. */
+// ── Content: protocol's definition, specialised for plugins ──────────────────
+
+export type WidgetItem<E extends boolean = false> =
+  P.WidgetItem<E, AnyWidgetAction<E>>;
+
+export type WidgetGroupSection<E extends boolean = false> =
+  P.WidgetGroupSection<E, AnyWidgetAction<E>, P.WidgetPanelChild, WidgetExpandableChild>;
+
+/** Everything a plugin widget can render. */
 export type WidgetContent<E extends boolean = false> =
-  | { readonly type: 'panel';          readonly child: WidgetPanelChild; readonly label?: string }
-  | { readonly type: 'website';        readonly data: WebsiteTarget; }
-  | { readonly type: 'image';          readonly data: ImageTarget; }
-  | { readonly type: 'terminal';       readonly data: TerminalLaunchSpec; }
-  | { readonly type: 'mirror_browser'; readonly data: MirrorBrowserTarget; }
-  | { readonly type: 'text';           readonly data: WidgetItem<E>; }
-  | { readonly type: 'error';   readonly message: string;  }
-  | { readonly type: 'divider'; readonly data?:   string;  }
-  | { readonly type: 'form';
-      readonly fields:       readonly WidgetFormField[]
-      readonly submitLabel?: string
-      readonly action:       WidgetAction<E> | WidgetActionFn
-    }
-  | (E extends true
-      ? WidgetDatasVariant<E> & { readonly expandable: readonly WidgetExpandableChild[] }
-      : WidgetDatasVariant<E>)
+  P.WidgetContent<E, AnyWidgetAction<E>, P.WidgetPanelChild, WidgetExpandableChild>;
 
 // ---------------------------------------------------------------------------
 // Widget definition
@@ -307,13 +113,6 @@ export interface WidgetExpandableChildCustom {
   kind:   'custom'
   render: () => WidgetContent | Promise<WidgetContent>
 }
-
-// Intentionally a subset of core's WidgetExpandableChild (six kinds). Core
-// resolves a plugin's expandable child by calling back into the plugin
-// (`resolveExpandableChild`), which returns CONTENT. So a plugin needs no
-// 'component' / 'external-*' / 'webview' child: to show a webview or another
-// widget, have the child return `{ type: 'panel', child: ... }`.
-export type WidgetExpandableChild = WidgetExpandableChildWidget | WidgetExpandableChildCustom
 
 // Just a boolean flag (core's internal descriptors carry a static `childs`
 // list; plugins can't, the RPC boundary means core can't reach their closures).
