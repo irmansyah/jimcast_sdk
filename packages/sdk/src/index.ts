@@ -64,6 +64,7 @@ export type {
   // content
   WidgetContent,
   WidgetItem,
+  WidgetControl,
   WidgetAttribute,
   WidgetItemStyle,
   WidgetColor,
@@ -83,6 +84,8 @@ export type {
   // actions
   WidgetAction,
   WidgetActionFn,
+  WidgetActionWithFn,
+  AnyWidgetAction,
   ThenClause,
   // descriptor
   WidgetDescriptor,

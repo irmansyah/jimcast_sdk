@@ -33,6 +33,7 @@ export * from './search.js'
 export * from './manifest.js'
 export * from './commandEngine.js'
 export * from './sectionLabel.js'
+export * from "./widgetContent.js";
 
 // Themes: the six built-in themes, resolveTheme, ThemeName, and the
 // ThemeContext / ThemeColors / ThemeTypography / ThemeSpacing types all
