@@ -48,7 +48,7 @@ export function qualifyWidgetId(local?: string): string {
  */
 export function pluginDataDir(): string {
   if (dataDir) return dataDir;
-  const dir = join(homedir(), ".jimcast", "plugin-data", pluginId());
+  const dir = join(process.env.JIMCAST_HOME || join(homedir(), ".jimcast"), "plugin-data", pluginId());
   mkdirSync(dir, { recursive: true });
   return (dataDir = dir);
 }
