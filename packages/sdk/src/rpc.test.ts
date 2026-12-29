@@ -1,3 +1,4 @@
+process.env.JIMCAST_PLUGIN_NAME ??= "com.example.test";
 // [sdk] packages/sdk/src/rpc.test.ts
 import { it, expect, vi } from 'vitest'
 import { PassThrough } from 'node:stream'
