@@ -126,3 +126,57 @@ export {
   pluginDataDir, pluginDataFile,
   pluginConfigDirName, pluginConfigDir, pluginConfigFile,
 } from "./identity.js";
+
+// Panel names. The Widget names above keep working.
+export {
+  createWidget as createPanel,
+  createTmuxTerminalWidget as createTmuxTerminalPanel,
+  createTmuxTerminalWidgets as createTmuxTerminalPanels,
+} from "./widget.js";
+export type {
+  Widget as Panel,
+  AnyWidget as AnyPanel,
+  WidgetContent as PanelContent,
+  WidgetItem as PanelItem,
+  WidgetControl as PanelControl,
+  WidgetAttribute as PanelAttribute,
+  WidgetItemStyle as PanelItemStyle,
+  WidgetColor as PanelColor,
+  WidgetFormField as PanelFormField,
+  WidgetGroupSection as PanelGroupSection,
+  WidgetPanelChild as PanelContentChild,
+  WidgetPanelChildWidget as PanelContentChildPanel,
+  WidgetPanelChildExternalComponent as PanelContentChildExternalComponent,
+  WidgetPanelChildExternalCustom as PanelContentChildExternalCustom,
+  WidgetPanelChildWebview as PanelContentChildWebview,
+  WidgetAction as PanelAction,
+  WidgetActionFn as PanelActionFn,
+  WidgetActionWithFn as PanelActionWithFn,
+  AnyWidgetAction as AnyPanelAction,
+  WidgetDescriptor as PanelDescriptor,
+  WidgetDescriptorBase as PanelDescriptorBase,
+  WidgetDescriptorExpandable as PanelDescriptorExpandable,
+  WidgetSectionOptions as PanelSectionOptions,
+  WidgetMode as PanelMode,
+  WidgetSlotName as PanelSlotName,
+  WidgetExpandableChild as ExpandablePanelChild,
+  WidgetExpandableChildWidget as ExpandablePanelChildPanel,
+  WidgetExpandableChildCustom as ExpandablePanelChildCustom,
+  WidgetExpandableTerminalsConfig as ExpandablePanelTerminalsConfig,
+} from "./widget.js";
+export type {
+  WidgetCliSpec as PanelCliSpec,
+  WidgetCliCommand as PanelCliCommand,
+  WidgetCliContext as PanelCliContext,
+  WidgetDispatchOptions as PanelDispatchOptions,
+} from "./widgetCli.js";
+export type {
+  WidgetKeySpec as PanelKeySpec,
+  WidgetKeyAction as PanelKeyAction,
+  WidgetKeyContext as PanelKeyContext,
+} from "./widgetKeys.js";
+export type {
+  WidgetNavSpec as PanelNavSpec,
+  WidgetNavHandler as PanelNavHandler,
+} from "./widgetNav.js";
+export { qualifyWidgetId as qualifyPanelId } from "./identity.js";
