@@ -2,9 +2,9 @@
 
 The primary SDK for building plugins for
 [Jimcast](https://github.com/irmansyah/jimcast-releases). Define a plugin in
-a few lines of TypeScript: register widgets, command-bar commands, key
-bindings and navigation, and talk to the host through a single
-`ExecutionContext`. No webview, React or bundler setup needed.
+a few lines of TypeScript: register widgets, key bindings, navigation and island
+rows, and talk to the host through a single `ExecutionContext`. No webview,
+React or bundler setup needed. See the [API reference](docs/api-reference.md).
 
 Already have a web app you want inside Jimcast? Use
 [`@jimcast/react-sdk`](../react-sdk) instead; it wraps existing JS/TS
@@ -12,35 +12,14 @@ projects as webview plugins. For anything new, start here.
 
 ## Quick start
 
-Copy the starter template:
-
 ```bash
-cp -R jimcast-sdk/templates/plugin_starter ~/jimcast-plugins/my-plugin
-cd ~/jimcast-plugins/my-plugin
-pnpm install
-pnpm build
+jimcast plugin new my-plugin
+cd my-plugin
+jimcast plugin install . --dev   # build, install a -dev copy, reload the app
 ```
 
-The template shows the usual layout:
-
-```
-src/
-├── index.ts      ← plugin entry: assembles the plugin
-├── commands.ts   ← commands (each has an async run(ctx))
-├── render.ts     ← render(ctx) returns the widget's content
-└── shell.ts      ← helpers that use ctx (e.g. readCount)
-tsdown.config.ts  ← build config
-```
-
-Then install the build into `~/.jimcast/plugins/<plugin-id>/`, register it
-under `widgets` in `~/.jimcast/config.json` and place it in a slot in
-`~/.jimcast/profiles.json`:
-
-```json
-"widgets": {
-  "my-plugin": { "use": "com.jimcast.plugins.my-plugin" }
-}
-```
+`jimcast plugin install .` installs the real copy and adds its alias to
+`config.json`. Place the alias in a section of `profiles.json`.
 
 ## Core concepts
 
@@ -49,8 +28,8 @@ under `widgets` in `~/.jimcast/config.json` and place it in a slot in
 - **Terminal widgets**: `createTmuxTerminalWidget(id, config)` and
   `createTmuxTerminalWidgets(idPrefix, config)` host a tmux-backed terminal
   panel.
-- **Specs**: widgets can declare CLI, key and nav specs. `validateSpecs(plugin)`
-  returns a list of problems (such as collisions) before you ship.
+- **Specs**: widgets can declare CLI, key and nav specs. Problems (such as
+  duplicate ids) are logged to stderr when the plugin starts.
 - **Execution context**: every `run`, `render` and handler receives an
   `ExecutionContext` for calling the host and the shell.
 - **Process helpers**: `execSucceeded(result)` and `execFailed(result)` check
@@ -60,7 +39,7 @@ under `widgets` in `~/.jimcast/config.json` and place it in a slot in
   its folder under `~/.jimcast/plugin-data/<plugin-id>/`.
   `pluginConfigDir()` and `pluginConfigFile(name)` point into the config
   folder declared by `"jimcast": { "config": "config" }` in `package.json`.
-  `install.sh` seeds it from the plugin's own `config/` without overwriting
+  The installer seeds it from the plugin's own `config/` without overwriting
   user edits.
 
 ## Related packages
