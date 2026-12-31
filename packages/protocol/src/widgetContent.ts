@@ -90,6 +90,8 @@ export interface WidgetItem<E extends boolean = false, A = WidgetAction<E>> {
   style?:       WidgetItemStyle
   pinned?:      boolean
   control?:     WidgetControl
+  /** The cursor lands on this row when it enters the list (default: first row). */
+  initialFocus?: boolean
 }
 
 export interface WidgetFormField {
