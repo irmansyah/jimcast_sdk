@@ -4,6 +4,19 @@ import type { AnyWidget } from "./widget.js";
 import type { SearchResultItem, Document } from "@jimcast/protocol";
 import { pluginId } from "./identity.js";
 
+export interface IslandRow {
+  readonly title: string;
+  readonly busy?: boolean;
+  /** Stable id. Rows with one are announced when they start and finish. */
+  readonly id?: string;
+  /** Name used in those messages. Default: title. */
+  readonly name?: string;
+  /** 0 to 100. Shows a bar instead of the spinner. */
+  readonly progress?: number;
+  /** One short symbol shown in the island. */
+  readonly icon?: string;
+}
+
 export interface PluginDefinition {
   readonly description?: string;
   readonly widgets?: ReadonlyArray<AnyWidget>;
@@ -11,6 +24,8 @@ export interface PluginDefinition {
   readonly panels?: ReadonlyArray<AnyWidget>;
   readonly search?: (query: string, ctx: ExecutionContext) => Promise<SearchResultItem[]>;
   readonly corpus?: (ctx: ExecutionContext) => Promise<Document[]>;
+  /** Rows for the island. Needs "island" in package.json jimcast.capabilities. */
+  readonly island?: (ctx: ExecutionContext) => Promise<IslandRow[]>;
 }
 
 export interface Plugin extends PluginDefinition {

@@ -7,6 +7,7 @@ export {
 export type {
   Plugin,
   PluginDefinition,
+  IslandRow,
 } from "./command.js";
 export {
   scoreFields,

@@ -608,6 +608,11 @@ async function handleCoreRequest(
     return { content: serializeContent(`${widgetId}.${childId}`, content, context) };
   }
 
+  if (command === "island") {
+    const context = buildContext({} as EnvContext, buildHostContext({}), transport, plugin);
+    return { rows: (await plugin.island?.(context)) ?? [] };
+  }
+
   throw new Error(`Unknown command: ${command}`);
 }
 
