@@ -694,6 +694,10 @@ function buildContext(
       await send("ui_copy_to_clipboard", { text });
     },
 
+    async openFile(path) {
+      await send("ui_open_file", { path });
+    },
+
     async openUrl(url) {
       await send("ui_open_url", { url });
     },

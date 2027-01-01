@@ -269,6 +269,9 @@ export interface ExecutionContext {
    */
   openUrl(url: string): Promise<void>;
 
+  /** Opens a file or folder (absolute path) as `open_with` in config.json says. */
+  openFile(path: string): Promise<void>;
+
   /**
    * Runs a Jimcast core command, the same grammar as the `jimcast` CLI,
    * passed as argv (no quoting or `~` expansion needed).
