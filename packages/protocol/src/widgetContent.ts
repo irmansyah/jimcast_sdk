@@ -148,6 +148,8 @@ export interface WidgetGroupSection<
   height?:     number
   maxHeight?:  number
   scrollable?: boolean
+  /** Drawn as one line in the app's footer while the panel is focused. */
+  footer?:     boolean
 }
 
 export type WidgetDatasVariant<E extends boolean, A, P, X> =
