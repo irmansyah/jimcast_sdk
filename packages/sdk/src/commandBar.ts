@@ -59,12 +59,12 @@ export function withCommandBar(
     gap: 6,
     sections: [
       { id: "jc-content", content },
-      { id: "jc-toggle", content: { type: "list", datas: [toggle] } },
+      { id: "jc-toggle", sub: true, content: { type: "list", datas: [toggle] } },
       ...(isOpen
-        ? [{ id: "jc-buttons", maxHeight: 140, scrollable: true, content: { type: "grid-3" as const, datas: buttons } }]
+        ? [{ id: "jc-buttons", sub: true, maxHeight: 140, scrollable: true, content: { type: "grid-3" as const, datas: buttons } }]
         : []),
       ...(isOpen && lines.length
-        ? [{ id: "jc-output", maxHeight: 100, scrollable: true, navigable: false, content: { type: "list" as const, datas: lines } }]
+        ? [{ id: "jc-output", sub: true, maxHeight: 100, scrollable: true, navigable: false, content: { type: "list" as const, datas: lines } }]
         : []),
     ],
   };

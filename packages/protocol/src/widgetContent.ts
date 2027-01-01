@@ -150,6 +150,8 @@ export interface WidgetGroupSection<
   scrollable?: boolean
   /** Drawn as one line in the app's footer while the panel is focused. */
   footer?:     boolean
+  /** Drawn in the sub panel card below the panel. */
+  sub?:        boolean
 }
 
 export type WidgetDatasVariant<E extends boolean, A, P, X> =

@@ -14,3 +14,10 @@ it("expands into runnable commands and shows their output", async () => {
   await draw().sections[2].content.datas[0].action.run();
   expect(draw().sections[3].content.datas[0].attribute.label1).toBe("ok");
 });
+
+it("puts the command bar in the sub panel", () => {
+  const out = withCommandBar("sub-closed", { type: "text", data: { id: "t" } },
+    [{ id: "status", run: async () => null }] as never, {} as never);
+  const flags = out.type === "group" ? out.sections.map((s) => !!s.sub) : [];
+  expect(flags).toEqual([false, true]);
+});
