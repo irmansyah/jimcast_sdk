@@ -35,5 +35,6 @@ export interface Plugin extends PluginDefinition {
 }
 
 export function definePlugin(definition: PluginDefinition = {}): Plugin {
-  return { ...definition, widgets: definition.panels ?? definition.widgets, name: pluginId(), _type: "plugin" };
+  const widgets = definition.panels ?? definition.widgets;
+  return { ...definition, ...(widgets ? { widgets } : {}), name: pluginId(), _type: "plugin" };
 }
