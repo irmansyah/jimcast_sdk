@@ -32,6 +32,7 @@ Content types: `rows`, `columns`, `list`, `badges`, `grid-*`, `progress`, `text`
 
 An item's `action` / `clickAction` is a static command object, a function, or `{ run, then, insertQuery }`.
 Item ids must be unique within a widget, or within a section of a `group`.
+An item with `initialFocus: true` is where the cursor starts.
 
 `createTmuxTerminalWidget(id, config)` and `createTmuxTerminalWidgets(idPrefix, config)` make tmux-backed
 terminal widgets. `createPanel` and the `Panel*` types are aliases of the widget names.
@@ -61,6 +62,7 @@ terminal widgets. `createPanel` and the `Panel*` types are aliases of the widget
 | `copyToClipboard(text)`, `openUrl(url)` | |
 | `runCoreCommand(argv, { cwd })` | must be allowed by `jimcast.core_commands` |
 | `getConfig(section)` | reads a host config section |
+| `openFile(path)` | absolute path; opened as the host's `open_with` says |
 | `keyLabels(specId)` | action id to key label; `{}` if the spec is unknown |
 
 A request to core, including `exec`, fails after 30 s even with a larger `timeoutMs`. `dispatch` and
