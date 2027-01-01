@@ -77,6 +77,8 @@ type PendingReject  = (reason: Error)  => void;
 
 const PENDING_TIMEOUT_MS = 30_000;
 const SEARCH_RESULT_CAP = 5;
+/** Reserved id sent by `jimcast plugin commands`. Mirrors core's LIST_COMMANDS_ID. */
+const LIST_COMMANDS_ID = "__jimcast_list_commands__";
 
 export class RpcTransport {
   private readonly pending = new Map<string, [PendingResolve, PendingReject, ReturnType<typeof setTimeout>]>();
@@ -611,6 +613,10 @@ async function handleCoreRequest(
   if (command === "island") {
     const context = buildContext({} as EnvContext, buildHostContext({}), transport, plugin);
     return { rows: (await plugin.island?.(context)) ?? [] };
+  }
+
+  if (command === LIST_COMMANDS_ID) {
+    return boundCliSpecs(plugin).flatMap((b) => toCliWire(b).commands);
   }
 
   throw new Error(`Unknown command: ${command}`);
