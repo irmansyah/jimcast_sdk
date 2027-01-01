@@ -32,6 +32,7 @@ import {
   validateSpecs,
   type Bound,
 } from "./specs.js";
+import { withCommandBar } from "./commandBar.js";
 import {
   isRequest,
   isResponse,
@@ -345,6 +346,18 @@ async function renderOwn(
   throw new Error(`Widget "${(widget as { id: string }).id}" defines neither render nor renderQuery`);
 }
 
+function addCommandBar(
+  plugin: Plugin, widget: AnyWidget, content: WidgetContent<boolean>,
+  base: ExecutionContext, transport: RpcTransport,
+): WidgetContent<boolean> {
+  const bound = boundCliSpecs(plugin).find((s) => s.widgetId === widget.id);
+  if (!bound) return content;
+  return withCommandBar(widget.id, content, bound.spec.commands, {
+    ...base, args: [], cwd: null, showBar: () => {},
+    dispatch: makeDispatch(transport, bound, base),
+  });
+}
+
 /** dispatch(): plugin -> core -> frontend. Resolves after core re-rendered the widget. */
 function makeDispatch(
   transport: RpcTransport,
@@ -435,7 +448,7 @@ async function handleCoreRequest(
 
     const content = await renderOwn(widget, context, query, params);
     if (content == null) return { content: null };
-    return { content: serializeContent(widgetId, content, context) };
+    return { content: serializeContent(widgetId, addCommandBar(plugin, widget, content, context, transport), context) };
   }
 
   // ── renderWidget ────────────────────────────────────────────────────────────
@@ -458,7 +471,7 @@ async function handleCoreRequest(
     if (content == null) return { content: null };
 
     return {
-      content: serializeContent(widgetId, content, context),
+      content: serializeContent(widgetId, addCommandBar(plugin, widget, content, context, transport), context),
       section: serializeSection(widget),
     };
   }

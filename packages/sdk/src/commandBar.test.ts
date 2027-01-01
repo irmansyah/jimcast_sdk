@@ -1,0 +1,16 @@
+import { it, expect } from "vitest";
+import { withCommandBar } from "./commandBar.js";
+
+it("expands into runnable commands and shows their output", async () => {
+  const commands = [
+    { id: "status", run: () => "ok" },
+    { id: "select", args: ["path"], run: () => null },
+  ];
+  const draw = (): any => withCommandBar("p", { type: "divider" }, commands, {} as any);
+
+  expect(draw().sections).toHaveLength(2);
+  await draw().sections[1].content.datas[0].action.run();
+  expect(draw().sections[2].content.datas.map((d: any) => d.attribute.label1)).toEqual(["status"]);
+  await draw().sections[2].content.datas[0].action.run();
+  expect(draw().sections[3].content.datas[0].attribute.label1).toBe("ok");
+});
