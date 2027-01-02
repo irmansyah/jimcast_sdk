@@ -92,6 +92,8 @@ export interface WidgetItem<E extends boolean = false, A = WidgetAction<E>> {
   control?:     WidgetControl
   /** The cursor lands on this row when it enters the list (default: first row). */
   initialFocus?: boolean
+  /** Shown below a grid while the mouse or cursor is on the item. */
+  hint?:        string
 }
 
 export interface WidgetFormField {

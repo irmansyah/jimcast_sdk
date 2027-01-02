@@ -28,3 +28,10 @@ it("has no buttons for commands with parameters", () => {
     [{ id: "up", args: ["[path]"], run: () => null }], {} as any);
   expect(out).toBe(content);
 });
+
+it("describes each button with the command title", async () => {
+  const draw = (): any => withCommandBar("hints", { type: "divider" },
+    [{ id: "zip", title: "Zip marked items", run: () => null }], {} as any);
+  await draw().sections[1].content.datas[0].action.run();
+  expect(draw().sections[2].content.datas[0].hint).toBe("Zip marked items");
+});

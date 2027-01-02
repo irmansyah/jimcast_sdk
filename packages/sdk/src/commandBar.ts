@@ -34,6 +34,7 @@ export function withCommandBar(
   const buttons: WidgetItem<boolean>[] = usable.map((c) => ({
     id: `jc-cmd:${widgetId}:${c.id}`,
     attribute: { label1: c.id },
+    hint: c.title ?? c.description ?? c.id,
     action: {
       then: "refresh",
       run: async () => {
@@ -61,7 +62,7 @@ export function withCommandBar(
       { id: "jc-content", content },
       { id: "jc-toggle", sub: true, content: { type: "list", datas: [toggle] } },
       ...(isOpen
-        ? [{ id: "jc-buttons", sub: true, maxHeight: 140, scrollable: true, content: { type: "grid-3" as const, datas: buttons } }]
+        ? [{ id: "jc-buttons", sub: true, maxHeight: 240, scrollable: true, content: { type: "grid-3" as const, datas: buttons } }]
         : []),
       ...(isOpen && lines.length
         ? [{ id: "jc-output", sub: true, maxHeight: 100, scrollable: true, navigable: false, content: { type: "list" as const, datas: lines } }]
