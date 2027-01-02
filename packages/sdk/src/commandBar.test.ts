@@ -21,3 +21,10 @@ it("puts the command bar in the sub panel", () => {
   const flags = out.type === "group" ? out.sections.map((s) => !!s.sub) : [];
   expect(flags).toEqual([false, true]);
 });
+
+it("has no buttons for commands with parameters", () => {
+  const content = { type: "divider" } as const;
+  const out = withCommandBar("params", content,
+    [{ id: "up", args: ["[path]"], run: () => null }], {} as any);
+  expect(out).toBe(content);
+});

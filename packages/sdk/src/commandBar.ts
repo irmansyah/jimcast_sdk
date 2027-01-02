@@ -7,8 +7,8 @@ const opened = new Set<string>();
 const outputs = new Map<string, string>();
 const SKIP = new Set(["terminal", "panel", "website", "mirror_browser"]);
 
-/** Runnable without input: no arguments, or only optional "[...]" ones. */
-const runnable = (c: WidgetCliCommand) => (c.args ?? []).every((a) => a.startsWith("["));
+/** A button can't take input, so only commands without parameters get one. */
+const runnable = (c: WidgetCliCommand) => !c.args?.length;
 
 export function withCommandBar(
   widgetId: string,
