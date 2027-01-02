@@ -84,3 +84,11 @@ messages. Core polls every 5 s, or every 1 s while any row has `progress`.
 - `execSucceeded(result)`, `execFailed(result)`
 - `scoreFields`, `attributeFields`, `documentFields`, `FIELD_WEIGHT`
 - `parseKey`, `keyLabel`, `resolveBindings`, `resolveTheme`, `defaultTheme`
+
+## Sub panel, command buttons and footer
+
+- **Sub panel:** a card below the panel. It shows command and action output that is multi-line or longer than 80 characters, and errors that have text. `hide` collapses it and `clear` removes it. Output is kept in memory only.
+- **`sub: true`** on a `group` section draws that section in the sub panel card. Its items stay reachable with the cursor.
+- **`footer: true`** on a section with `datas` draws it in the system footer while the panel is focused, on its own row above the key hints.
+- **Command buttons:** panels with CLI commands get a collapsible `Commands` list. Only commands with no `args`, required or optional, get a button.
+- **`hint`** on an item is shown below a `grid-2` or `grid-3` while the mouse or cursor is on it. Command buttons use the command `title`, else `description`, else `id`.
